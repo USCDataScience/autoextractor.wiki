@@ -21,7 +21,7 @@ Here you will find information related to Auto Extractor
 ### Cluster Nutch Output Segments on Spark 
   This functionality is provided by `autoextractor-spark` module. 
 + build the `autoextractor-spark` module : `mvn clean package`
-+ run : `java -jar target/autoextrator-spark-*.jar`
++ run : `java -jar autoextractor-spark/target/autoextractor-spark-0.1-SNAPSHOT.jar`
 ```
  Usage:
  -list VAL            : List of Nutch Segment(s) Part(s)
@@ -37,7 +37,7 @@ Here you will find information related to Auto Extractor
                          (default: 0.0)
  -workdir VAL         : Work directory.
 ```
- + put segment content part paths to a file. For example `list.txt` contains : 
+ + Put all the segment content part paths to a file. For example `list.txt` contains : 
 ```
 /ext/tg-ext/sites/old/batch1/batch1/segments/20151003201017/content/part-00000/data
 /ext/tg-ext/sites/old/batch1/batch1/segments/20151003201017/content/part-00001/data
@@ -45,5 +45,9 @@ Here you will find information related to Auto Extractor
 ```
 
 + Run the job : 
-`java -jar autoextractor-spark/target/autoextractor-spark-0.1-SNAPSHOT.jar -list list.txt -workdir out-4 -master local[4]`
+
+```
+java -jar autoextractor-spark/target/autoextractor-spark-0.1-SNAPSHOT.jar \
+  -list list.txt -workdir out-4 -master local[4]
+```
  
