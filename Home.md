@@ -50,4 +50,47 @@ Here you will find information related to Auto Extractor
 java -jar autoextractor-spark/target/autoextractor-spark-0.1-SNAPSHOT.jar \
   -list list.txt -workdir out-4 -master local[4]
 ```
++ View output
+```
+out-4/
+├── domains
+│   ├── ag.ca.gov
+│   ├── aka.ms
+│   ├── certguns.doj.ca.gov
+│   ├── dev.twitter.com
+│   ├── freegunclassifieds.com
+│   ├── glocktalk.com
+│   └── mobile.twitter.com
+└── similarity
+    ├── entries
+    │   ├── ag.ca.gov
+    │   │   ├── part-00000
+    │   │   └── _SUCCESS
+    │   ├── certguns.doj.ca.gov
+    │   │   ├── part-00000
+    │   │   └── _SUCCESS
+    │   ├── classic.gunauction.com
+    │   │   └── _temporary
+    │   │       └── 0
+    │   ├── dev.twitter.com
+    │   │   ├── part-00000
+    │   │   └── _SUCCESS
+    │   └── mobile.twitter.com
+    │       ├── part-00000
+    │       └── _SUCCESS
+    └── matrix
+        ├── ag.ca.gov
+        │   ├── part-00000
+        │   └── _SUCCESS
+        ├── certguns.doj.ca.gov
+        │   ├── part-00000
+        │   └── _SUCCESS
+        ├── dev.twitter.com
+        │   ├── part-00000
+        │   └── _SUCCESS
+        └── mobile.twitter.com
+            ├── part-00000
+            └── _SUCCESS
+
+```
  
