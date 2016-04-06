@@ -1,0 +1,17 @@
+Visit [Build instructions](build-instructions) for building the sources to obtain executable jar
+
+__TOC__
+
+== Step 0 : Requirements ==
+* Have crawl segments from Apache Nutch in consistent format.
+* Have latest version of <code> autoext-spark-xx-SNAPSHOT.jar </code> 
+
+NOTE: This tutorial runs spark in local mode. Thus <code> -master local</code> will be specified in the below steps. To run it in cluster mode, start the job with <code>spark-submit</code> command instead of <code> java -jar</code>
+
+== Step 1 : Partition data into parts ==
+Clustering is computationally expensive job!
+ So it is better to partition dataset for interesting documents to cluster. For instance, there is no point of trying to cluster images and other non-HTML web pages for structure and style. This step partitions
+
+<source lang="bash">
+mkdir test
+</source>
