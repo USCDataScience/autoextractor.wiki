@@ -24,8 +24,8 @@ Commands::
     simcombine  - Combines two similarity measures on a linear scale.
 </source>
 
-== Step 1 : Partition data into parts ==
-Clustering is computationally expensive job! So it is better to partition dataset for interesting documents to cluster. For instance, there is no point of trying to cluster images and other non-HTML web pages for DOM structure and style. This step partitions data into domain names and content types.
+== Partition Data ==
+Clustering is computationally expensive job! So it is better to partition dataset for interesting documents to cluster. For instance, there is no need to cluster images and other non-HTML web pages for DOM structure and style. This step partitions data based on domain names and content types.
 
 '''Usage'''
 <source lang="bash">
@@ -90,7 +90,7 @@ java -jar autoext-spark-0.2-SNAPSHOT.jar similarity -func style \
        -list paths.txt -out results/style -master local
 </source>
 === Structural Similarity === 
-Note : This step takes much time to complete
+Note : This step takes much time to complete. Pick a small dataset for testing in localmode. If you have a large dataset, then distributed mode is the way to go!!
 
 '''Example1 : Compute Style similarity'''
 <source lang="bash">
