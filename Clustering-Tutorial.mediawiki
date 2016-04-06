@@ -2,16 +2,278 @@ Visit [Build instructions](build-instructions) for building the sources to obtai
 
 __TOC__
 
-== Step 0 : Requirements ==
+== Requirements ==
 * Have crawl segments from Apache Nutch in consistent format.
 * Have latest version of <code> autoext-spark-xx-SNAPSHOT.jar </code> 
 
 NOTE: This tutorial runs spark in local mode. Thus <code> -master local</code> will be specified in the below steps. To run it in cluster mode, start the job with <code>spark-submit</code> command instead of <code> java -jar</code>
+== Overview ==
+'''Available goals '''
+<source lang="bash">
+$java -jar autoext-spark-0.2-SNAPSHOT.jar help
+Usage 
+Commands::
+    similarity  - Computes similarity between documents.
+    partition  - Partitions Nutch Content based on host names.
+    grep       - Greps for the records which contains url and content type filters.
+    help       - Prints this help message.
+    merge      - Merges (smaller) part files into one large sequence file.
+    dedup      - Removes duplicate documents (exact url matches).
+    d3export   - Exports clusters into most popular d3js format for clusters.
+    keydump    - Dumps all the keys of sequence files(s).
+    sncluster  - Cluster using Shared near neighbor algorithm.
+    simcombine  - Combines two similarity measures on a linear scale.
+</source>
 
 == Step 1 : Partition data into parts ==
-Clustering is computationally expensive job!
- So it is better to partition dataset for interesting documents to cluster. For instance, there is no point of trying to cluster images and other non-HTML web pages for structure and style. This step partitions
+Clustering is computationally expensive job! So it is better to partition dataset for interesting documents to cluster. For instance, there is no point of trying to cluster images and other non-HTML web pages for DOM structure and style. This step partitions data into domain names and content types.
 
+'''Usage'''
 <source lang="bash">
-mkdir test
+$ java -jar autoext-spark-0.2-SNAPSHOT.jar partition
+Option "-out" is required
+ -app (--app-name) VAL  : Name for spark context. (default: ContentPartitioner)
+ -in VAL                : path to a file/folder having input data
+ -list VAL              : path to a file which contains many input paths (one
+                          path per line).
+ -locallist             : When this flag is set the -list is forced to treat as
+                          local file. By default the list is read from
+                          distributed filesystem when applicable (default:
+                          false)
+ -master (--master) VAL : Spark master. This is not required when job is
+                          started with spark-submit
+ -out VAL               : Path to file/folder where the output shall be stored
+</source>
+
+Example 1: To partition a single segment:
+  java -jar autoext-spark-0.2-SNAPSHOT.jar partition \
+              -in nutch-segments/20151013204832/content/ \
+              -out partition1 -master local
+Example 2: To partition multiple segments:
+
+Note: To do this, all those segments needs to be kept in a text file and then supply as value to <code> -list input.txt </code> instead of <code>-in</code>. Expected format is one segment path per line
+
+  java -jar autoext-spark-0.2-SNAPSHOT.jar partition \
+              -list input.txt \
+              -out partition2 -master local
+
+Note : In case you missed it, the <code>/content/ </code> suffix is necessary to the segment paths.
+
+== Compute Similarity == 
+
+Pick all the paths you are interested to cluster from above partition step and then put them to a text file, say <code>paths.txt</code>. This can be easily done with <code>find ../partition1/ -regex .*ml -type d   > paths.txt </code>
+
+'''Usage'''
+<source lang="bash">
+java -jar autoext-spark-0.2-SNAPSHOT.jar similarity
+Option "-func" is required
+ -app (--app-name) VAL  : Name for spark context. (default:
+                          ContentSimilarityComputer)
+ -func VAL              : Similarity function. Valid function names =
+                          {structure, style}
+ -in VAL                : path to a file/folder having input data
+ -list VAL              : path to a file which contains many input paths (one
+                          path per line).
+ -locallist             : When this flag is set the -list is forced to treat as
+                          local file. By default the list is read from
+                          distributed filesystem when applicable (default:
+                          false)
+ -master (--master) VAL : Spark master. This is not required when job is
+                          started with spark-submit
+ -out VAL               : Path to file/folder where the output shall be stored
+</source>
+
+=== Style Similarity ===
+
+'''Example1 : Compute Style similarity'''
+<source lang="bash">
+java -jar autoext-spark-0.2-SNAPSHOT.jar similarity -func style \
+       -list paths.txt -out results/style -master local
+</source>
+=== Structural Similarity === 
+Note : This step takes much time to complete
+
+'''Example1 : Compute Style similarity'''
+<source lang="bash">
+java -jar autoext-spark-0.2-SNAPSHOT.jar similarity -func structure \
+       -list paths.txt -out results/structure -master local
+</source>
+
+== Combine Structure and Style ==
+
+'''Usage'''
+<source lang="bash">
+$ java -jar autoext-spark-0.2-SNAPSHOT.jar simcombine
+Option "-in1" is required
+ -app (--app-name) VAL  : Name for spark context. (default: SimilarityCombiner)
+ -in1 VAL               : Path to similarity Matrix 1 (Expected : saved
+                          MatrixEntry RDD).
+ -in2 VAL               : Path to Similarity Matrix 2 (Expected : saved
+                          MatrixEntry RDD)
+ -master (--master) VAL : Spark master. This is not required when job is
+                          started with spark-submit
+ -out VAL               : Path to output file/folder where the result
+                          similarity matrix shall be stored.
+ -weight N              : Weight/Scale for combining the similarities. The
+                          expected is [0.0, 1.0]. The combining step is
+                           out = in1 * weight + (1.0 - weight) * in2
+</source>
+
+'''Example'''
+<source lang="bash">
+java -jar autoext-spark-0.2-SNAPSHOT.jar simcombine \
+   -in1 results/structure -in2 results/style \
+   -weight 0.5 -out results/combined -master local
+</source>
+
+== Cluster the results: Shared Near Neighbor Clustering ==
+
+'''Usage'''
+<source lang="bash">
+java -jar autoext-spark-0.2-SNAPSHOT.jar sncluster
+Option "-out" is required
+ -app (--app-name) VAL          : Name for spark context. (default:
+                                  SharedNeighborCuster)
+ -in VAL                        : path to a file/folder having input data
+ -list VAL                      : path to a file which contains many input
+                                  paths (one path per line).
+ -locallist                     : When this flag is set the -list is forced to
+                                  treat as local file. By default the list is
+                                  read from distributed filesystem when
+                                  applicable (default: false)
+ -master (--master) VAL         : Spark master. This is not required when job
+                                  is started with spark-submit
+ -out VAL                       : Path to file/folder where the output shall be
+                                  stored
+ -share (--sharingThreshold) N  : if the percent of similar neighbors in
+                                  clusters exceeds this value, then those
+                                  clusters will be collapsed/merged into same
+                                  cluster. Range:[0.0, 1.0] (default: 0.8)
+ -sim (--similarityThreshold) N : if two items have similarity above this
+                                  value, then they will be treated as
+                                  neighbors. Range[0.0, 1.0] (default: 0.7)
+</source>
+
+'''Example : Style clusters'''
+<source lang="bash">
+java -jar target/autoext-spark-0.2-SNAPSHOT.jar sncluster \
+          -in results/style \
+          -out results/clusters -master local \
+          -share 0.8 -sim 0.8
+</source>
+
+'''Example : Structural clusters'''
+<source lang="bash">
+java -jar target/autoext-spark-0.2-SNAPSHOT.jar sncluster \
+          -in results/structure \
+          -out results/clusters -master local \
+          -share 0.8 -sim 0.8
+</source>
+
+'''Example : Structure and style combined clusters'''
+<source lang="bash">
+java -jar target/autoext-spark-0.2-SNAPSHOT.jar sncluster \
+          -in results/combined \
+          -out results/clusters -master local \
+          -share 0.8 -sim 0.8
+</source>
+
+== Export Clusters to D3JS JSON Format ==
+
+'''Example'''
+<source lang="bash">
+java -jar autoext-spark-0.2-SNAPSHOT.jar d3export \
+  -in results/clusters/ -out results/clusters.d3.json -master local
+</source>
+
+== Visualize clusters ==
+Coming soon. As of now it is work in progress. 
+Use the JSON file generated from previous step and visualize using sample d3js chats in <code>visuals/webapp</code>
+
+--- 
+== Other tools ==
+There are few more tools developed to test and debug the above tasks.  Hopefully they will be useful for anyone experimenting with this clustering tool kit.
+
+=== Grep Content ===
+This tool filters content in sequence files matching to specified <code>-urlfilter</code> AND/OR <code>-contentfilter</code> patterns.
+
+'''Usage'''
+<source lang='bash'>
+java -jar autoext-spark-0.2-SNAPSHOT.jar grep
+Option "-out" is required
+ -app (--app-name) VAL  : Name for spark context. (default: ContentGrep)
+ -contentfilter VAL     : Content type filter substring
+ -in VAL                : path to a file/folder having input data
+ -list VAL              : path to a file which contains many input paths (one
+                          path per line).
+ -locallist             : When this flag is set the -list is forced to treat as
+                          local file. By default the list is read from
+                          distributed filesystem when applicable (default:
+                          false)
+ -master (--master) VAL : Spark master. This is not required when job is
+                          started with spark-submit
+ -out VAL               : Path to file/folder where the output shall be stored
+ -urlfilter VAL         : Url filter substring
+
+</source>
+
+=== Merge Segments ===
+Merges multiple sequence files into one large sequence file
+
+'''Usage'''
+<source lang="bash">
+ java -jar autoext-spark-0.2-SNAPSHOT.jar merge
+Option "-out" is required
+ -app (--app-name) VAL  : Name for spark context. (default: ContentMerge)
+ -in VAL                : path to a file/folder having input data
+ -list VAL              : path to a file which contains many input paths (one
+                          path per line).
+ -locallist             : When this flag is set the -list is forced to treat as
+                          local file. By default the list is read from
+                          distributed filesystem when applicable (default:
+                          false)
+ -master (--master) VAL : Spark master. This is not required when job is
+                          started with spark-submit
+ -numparts N            : Number of parts in the output. Ex: 1, 2, 3....
+                          Optional => default
+ -out VAL               : Path to file/folder where the output shall be stored
+</source>
+
+=== De-duplicate ===
+This tool pops out only unique records from sequence file. The uniqueness is determined by Keys (i.e. URL) only.
+
+'''Usage'''
+<source lang='bash'>
+ java -jar target/autoext-spark-0.2-SNAPSHOT.jar dedup
+Option "-out" is required
+ -app (--app-name) VAL  : Name for spark context. (default: DeDuplicator)
+ -in VAL                : path to a file/folder having input data
+ -list VAL              : path to a file which contains many input paths (one
+                          path per line).
+ -locallist             : When this flag is set the -list is forced to treat as
+                          local file. By default the list is read from
+                          distributed filesystem when applicable (default:
+                          false)
+ -master (--master) VAL : Spark master. This is not required when job is
+                          started with spark-submit
+ -out VAL               : Path to file/folder where the output shall be stored
+</source>
+
+=== Dump Keys ===
+This tool dumps Keys of sequence file(s) into a plain text file
+'''Usage'''
+<source lang='bash'>
+java -jar target/autoext-spark-0.2-SNAPSHOT.jar keydump
+Option "-out" is required
+ -app (--app-name) VAL  : Name for spark context. (default: KeyDumper)
+ -in VAL                : path to a file/folder having input data
+ -list VAL              : path to a file which contains many input paths (one
+                          path per line).
+ -locallist             : When this flag is set the -list is forced to treat as
+                          local file. By default the list is read from
+                          distributed filesystem when applicable (default:
+                          false)
+ -master (--master) VAL : Spark master. This is not required when job is
+                          started with spark-submit
+ -out VAL               : Path to file/folder where the output shall be stored
 </source>
