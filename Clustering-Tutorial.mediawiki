@@ -1,12 +1,11 @@
-Visit [Build instructions](build-instructions) for building the sources to obtain executable jar
-
 __TOC__
 
 == Requirements ==
 * Have crawl segments from Apache Nutch in consistent format.
-* Have latest version of <code> autoext-spark-xx-SNAPSHOT.jar </code> 
+* Have latest version of <code> autoext-spark-xx-SNAPSHOT.jar </code> . Visit [[Build Instructions]] for building the sources to obtain either an executable or spark-submit jar.
 
 NOTE: This tutorial runs spark in local mode. Thus <code> -master local</code> will be specified in the below steps. To run it in cluster mode, start the job with <code>spark-submit</code> command instead of <code> java -jar</code>
+
 == Overview ==
 '''Available goals '''
 <source lang="bash">
