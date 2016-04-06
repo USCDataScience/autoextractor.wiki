@@ -2,7 +2,10 @@ Welcome to the Auto-Extractor wiki!
 
 Here you will find information related to Auto Extractor.
 
----
+## Links 
++ [Build Instructions](Build-Instructions)
++ [Clustering Nutch output using Apache Spark](Clustering-Tutorial)
+
 ## The current status
 + Clustering the web pages based on style and structure
 + Scalable on Apache Spark
@@ -12,6 +15,7 @@ Here you will find information related to Auto Extractor.
 + Auto extraction of content
 + Integrate to Apache Tika and Apache Nutch
 
-## Links 
-+ [Build Instructions](Build-Instructions)
-+ [Clustering Nutch output using Apache Spark](Clustering-Tutorial)
+
+## Developers 
++ Thamme Gowda N. 
++ Chirs Mattmann
