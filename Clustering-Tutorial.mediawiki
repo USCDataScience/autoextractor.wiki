@@ -216,8 +216,8 @@ Option "-out" is required
 
 </source>
 
-=== Merge Segments ===
-Merges multiple sequence files into one large sequence file
+=== Merge Sequence files ===
+Merges multiple sequence files into one large sequence file with a configurable number of parts (use <code>-numparts</code> argument below). 
 
 '''Usage'''
 <source lang="bash">
