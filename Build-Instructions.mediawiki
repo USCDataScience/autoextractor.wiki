@@ -1,0 +1,36 @@
+__TOC__
+
+
+== Requirements ==
+* Newer JDK (1.7+) : Tested on JDK 7
+* Newer Maven (3.x+): Tested on Maven 3.3x
+* Working Internet Connection
+
+
+== List of modules ==
+This project contains following modules 
+* autoext  - The core module
+* autoext-spark - the module for performing distributed clustering on Apache Spark
+* apted - A faster Tree Edit Distance (TED) Implementation 
+* visuals - Web interface for visualizations
+
+== Build Profiles ==
+* Executable jar with all dependencies (default)
+* <code>spark-submit</code> - profile for packaging jar for submitting to spark vis <code>spark-submit</code> command
+
+== Building executable jar with all dependencies ==
+* go to the root of the project <code>cd</code>
+* <code>mvn clean compile package </code> 
+
+On success, the executable jar shall be at found at <code> autoext-spark/target/autoext-spark-xx.jar</code>
+
+To run this jar : <code> java -jar autoext-spark/target/autoext-spark-xx.jar</code>
+
+== Building a jar for spark submission ==
+
+* <code>mvn clean compile package -Pspark-submit</code>
+This build excludes spark and scala dependencies from package. On success, the jar can be found at <code>autoext-spark/target/autoext-spark-xx-SNAPSHOT-submit-{spark.version}_{scala.version}.jar</code>
+
+To run this jar, use <code>spark-submit</code> command
+
+For quick start tutorial visit [[Clustering tutorial]]
