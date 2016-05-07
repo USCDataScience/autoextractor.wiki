@@ -16,6 +16,12 @@ Here you will find information related to Auto Extractor.
 + Integrate to Apache Tika and Apache Nutch
 
 
+## Screenshots
+![visualization1](https://github.com/USCDataScience/autoextractor/blob/master/screenshots/clusters-tooltip2.png)
+
+![Visualization2](https://github.com/USCDataScience/autoextractor/blob/master/screenshots/clusters-tooltip.png)
+
+
 ## Developers 
 + Thamme Gowda N. 
 + Chirs Mattmann
