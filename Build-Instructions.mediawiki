@@ -34,3 +34,8 @@ This build excludes spark and scala dependencies from package. On success, the j
 To run this jar, use <code>spark-submit</code> command
 
 For quick start tutorial visit [[Clustering tutorial]]
+
+
+
+NOTE:
+ If you have trouble compiling the project, make sure your version of JDK, Scala and Spark are compatible.
