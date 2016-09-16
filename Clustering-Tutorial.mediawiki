@@ -173,6 +173,7 @@ java -jar target/autoext-spark-0.2-SNAPSHOT.jar sncluster \
 <source lang="bash">
 java -jar target/autoext-spark-0.2-SNAPSHOT.jar sncluster \
           -in results/combined \
+          -ids resuls/sim-ids \
           -out results/clusters -master local \
           -share 0.8 -sim 0.8
 </source>
@@ -186,10 +187,17 @@ java -jar autoext-spark-0.2-SNAPSHOT.jar d3export \
 </source>
 
 == Visualize clusters ==
-Coming soon. As of now it is work in progress. 
-Use the JSON file generated from previous step and visualize using sample d3js chats in <code>visuals/webapp</code>
+Use the JSON file generated from previous step and visualize using sample d3js chats in <code>visuals/webapp/circles-tooltip.html</code>
 
---- 
+To load the charts, you may simply launch <code>google-chrome $PWD/visuals/webapp/circles-tooltip.html</code> from the root of the project.
+ Once the web page is loaded, use the file chooser dialogue to choose your clusters JSON file.
+The following actions are supported in UI:
+ + Left click the circle: Zoom inside the cluster
+ + Hover on the circle: Shows tooltip
+ + Click on the outer circle: Zooms out to the upper level
+ + Right click on a circle: Opens a web page if the cluster name is an HTTP URL (In this case, yes)
+
+---
 == Other tools ==
 There are few more tools developed to test and debug the above tasks.  Hopefully they will be useful for anyone experimenting with this clustering tool kit.
 
