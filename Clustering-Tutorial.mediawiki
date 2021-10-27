@@ -13,6 +13,7 @@ $java -jar autoext-spark-0.2-SNAPSHOT.jar help
 Usage 
 Commands::
     similarity  - Computes similarity between documents.
+    createseq  - Creates a sequence file (compatible with Nutch Segment) from raw HTML files.
     partition  - Partitions Nutch Content based on host names.
     grep       - Greps for the records which contains url and content type filters.
     help       - Prints this help message.
@@ -22,6 +23,20 @@ Commands::
     keydump    - Dumps all the keys of sequence files(s).
     sncluster  - Cluster using Shared near neighbor algorithm.
     simcombine  - Combines two similarity measures on a linear scale.
+</source>
+
+== Create Sequence File ==
+
+This step is optional:
+If you are trying to cluster the output of Apache Nutch which produces SequenceFiles or your data is already in SequenceFiles please skip this step.
+
+This tool is designed to work on Hadoop/Spark backend where we use SequenceFile to efficiently store data. If you have a bunch of raw HTML files, use <code>java -jar autoext-spark-0.2-SNAPSHOT.jar createseq</code> to convert them into sequence file.
+
+'''Usage'''
+<source lang="bash">
+java -jar autoext-spark/target/autoext-spark-0.2-SNAPSHOT.jar createseq
+ -in VAL  : path to directory having html pages
+ -out VAL : path to output Sequence File
 </source>
 
 == Partition Data ==
