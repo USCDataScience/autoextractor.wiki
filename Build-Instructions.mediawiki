@@ -2,7 +2,7 @@ __TOC__
 
 
 == Requirements ==
-* Newer JDK (1.7+) : Tested on JDK 7
+* Newer JDK (1.7+) : Tested on JDK 7 and 8;  Unlikely to work on JDK 9+
 * Newer Maven (3.x+): Tested on Maven 3.3x
 * Working Internet Connection
 
